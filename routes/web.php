@@ -1,0 +1,12 @@
+<?php
+use Illuminate\Support\Facades\Route;
+use App\Models\{Setting,Candidate};
+use App\Http\Controllers\Auth\{AdminAuthController,VoterAuthController};
+use App\Http\Controllers\Admin\{DashboardController,CandidateController,VoterController,ElectionController,QuickCountController};
+use App\Http\Controllers\Voter\BallotController;
+Route::get('/',function(){return view('welcome',['setting'=>Setting::current(),'candidates'=>Candidate::orderBy('nomor_urut')->get()]);});
+Route::get('/admin/login',[AdminAuthController::class,'show'])->name('admin.login');Route::post('/admin/login',[AdminAuthController::class,'login'])->name('admin.login.submit');Route::post('/admin/logout',[AdminAuthController::class,'logout'])->middleware('admin')->name('admin.logout');
+Route::get('/pemilih/login',[VoterAuthController::class,'show'])->name('voter.login');Route::post('/pemilih/login',[VoterAuthController::class,'login'])->name('voter.login.submit');Route::post('/pemilih/logout',[VoterAuthController::class,'logout'])->middleware('voter')->name('voter.logout');
+Route::get('/kandidat/{candidate}',[BallotController::class,'profile'])->name('candidates.profile');
+Route::middleware('admin')->prefix('admin')->name('admin.')->group(function(){Route::get('/',[DashboardController::class,'index'])->name('dashboard');Route::get('/kandidat',[CandidateController::class,'index'])->name('candidates.index');Route::post('/kandidat',[CandidateController::class,'store'])->name('candidates.store');Route::put('/kandidat/{candidate}',[CandidateController::class,'update'])->name('candidates.update');Route::delete('/kandidat/{candidate}',[CandidateController::class,'destroy'])->name('candidates.destroy');Route::get('/pemilih',[VoterController::class,'index'])->name('voters.index');Route::post('/pemilih',[VoterController::class,'store'])->name('voters.store');Route::put('/pemilih/{voter}',[VoterController::class,'update'])->name('voters.update');Route::delete('/pemilih/{voter}',[VoterController::class,'destroy'])->name('voters.destroy');Route::put('/pemilihan',[ElectionController::class,'update'])->name('election.update');Route::get('/hasil',[QuickCountController::class,'index'])->name('results');});
+Route::middleware('voter')->prefix('pemilih')->name('voter.')->group(function(){Route::get('/bilik',[BallotController::class,'index'])->name('ballot');Route::post('/konfirmasi/{candidate}',[BallotController::class,'confirm'])->name('confirmation');Route::post('/suara',[BallotController::class,'cast'])->name('cast');});

@@ -1,0 +1,1 @@
+Simpan foto kandidat JPG, JPEG, PNG, atau WebP di folder ini. Di Admin > Kandidat, masukkan jalur assets/candidates/nama-file.jpg pada Foto manual. Nama file harus aman tanpa subfolder.

@@ -1,0 +1,4 @@
+<?php
+namespace App\Http\Controllers\Auth;
+use App\Http\Controllers\Controller; use App\Models\Admin; use Illuminate\Http\Request; use Illuminate\Support\Facades\Hash;
+class AdminAuthController extends Controller { public function show(){return view('auth.admin-login');} public function login(Request $r){$data=$r->validate(['username'=>'required|string','password'=>'required|string']);$admin=Admin::where('username',$data['username'])->first();if(!$admin||!Hash::check($data['password'],$admin->password))return back()->withErrors(['username'=>'Username atau password tidak sesuai.'])->onlyInput('username');$r->session()->regenerate();$r->session()->put('admin_id',$admin->id);return redirect()->route('admin.dashboard');} public function logout(Request $r){$r->session()->forget('admin_id');$r->session()->invalidate();$r->session()->regenerateToken();return redirect('/');} }
